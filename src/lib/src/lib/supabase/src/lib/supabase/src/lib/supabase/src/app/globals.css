@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-brand-orange: #ea580c;
+  --color-brand-orange-hover: #c2410c;
+  --color-brand-navy: #0f2537;
+  --color-brand-navy-soft: #1e3a52;
+  --color-brand-bg: #ffffff;
+}
+
+:root {
+  --bg-page: #ffffff;
+  --bg-surface: #f8fafc;
+  --color-navy: #0f2537;
+  --color-orange: #ea580c;
+}
+
+html,
+body {
+  background-color: var(--bg-page);
+  color: var(--color-navy);
+  overflow-x: hidden;
+}
