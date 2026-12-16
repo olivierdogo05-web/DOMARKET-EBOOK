@@ -2,7 +2,8 @@
 
 import { useState, type FormEvent } from 'react';
 import { Lock, Loader2, ShieldCheck } from 'lucide-react';
-import { formatPrice, getProductTypeLabel } from '@/services/storefront.service';
+const formatPrice = (price?: number) => `${price ?? 0} FCFA`;
+const getProductTypeLabel = (type?: string) => type || 'E-book';
 import type { Product } from '@/types/database';
 
 interface CheckoutFormClientProps {
