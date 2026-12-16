@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Menu, Search, ShoppingBag, MessageCircle, PackageCheck, X } from 'lucide-react';
-import { BrandLogo } from '@/components/ui/BrandLogo';
+
 
 interface NavbarProps {
   storeName?: string;
@@ -30,7 +30,7 @@ export function Navbar({ storeName = 'DOMARKET EBOOKS', logoUrl }: NavbarProps) 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-        <BrandLogo storeName={storeName} logoUrl={logoUrl} />
+       <span className="font-bold text-lg">{storeName || 'DOMARKET EBOOKS'}</span>
 
         <form
           onSubmit={handleSearch}
