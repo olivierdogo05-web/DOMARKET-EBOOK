@@ -11,15 +11,12 @@ export async function createSupabaseServerClient() {
       getAll() {
         return cookieStore.getAll();
       },
-      setAll(cookiesToSet) {
-        try {
-          cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options);
-          });
-        } catch {
-          // Appelé depuis un Server Component : la mise à jour des cookies est gérée par le middleware/route handler
-        }
-      },
-    },
-  });
-}
+     setAll(cookiesToSet: Array<{ name: string; value: string; options?: Record<string, unknown> }>) {
+  try {
+    cookiesToSet.forEach(({ name, value, options }) => {
+      cookieStore.set(name, value, options);
+    });
+  } catch {
+    // Ignoré si appelé depuis un Server Component
+  }
+} 
