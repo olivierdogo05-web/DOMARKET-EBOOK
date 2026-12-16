@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import type { SiteSettings } from '@/types/database';
-import { BrandLogo } from '@/components/ui/BrandLogo';
 
 interface FooterProps {
   settings: SiteSettings;
@@ -20,7 +19,7 @@ export function Footer({ settings }: FooterProps) {
       <div className="mx-auto max-w-6xl px-4 py-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-3">
           <div className="inline-block rounded-xl bg-white px-3 py-2">
-            <BrandLogo storeName={settings.store_name} logoUrl={settings.logo_url} />
+           <span className="font-bold text-slate-900">{settings?.store_name || 'DOMARKET EBOOKS'}</span>
           </div>
           <p className="text-sm text-slate-300 leading-relaxed">
             {settings.slogan}
