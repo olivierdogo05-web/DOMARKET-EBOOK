@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { Lock, Loader2, ShieldCheck } from 'lucide-react';
-const formatPrice = (price?: number) => `${price ?? 0} FCFA`;
+const formatPrice = (price?: number, currency?: string) => `${price ?? 0} ${currency || 'FCFA'}`;
 const getProductTypeLabel = (type?: string) => type || 'E-book';
 import type { Product } from '@/types/database';
 
