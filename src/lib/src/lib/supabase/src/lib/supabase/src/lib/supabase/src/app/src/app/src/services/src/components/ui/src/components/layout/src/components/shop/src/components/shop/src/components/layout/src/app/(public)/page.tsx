@@ -1,3 +1,3 @@
-export default function PublicPage() {
-  return <div>DOMARKET EBOOKS</div>;
+export default function CatalogPage() {
+  return <div>DOMARKET EBOOKS — Catalogue</div>;
 }
