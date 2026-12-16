@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, BookOpen } from 'lucide-react';
 import type { Product } from '@/types/database';
-const formatPrice = (price: number) => `${price} FCFA`;
+const formatPrice = (price: number, currency?: string) => `${price} ${currency || 'FCFA'}`;
 const getProductTypeLabel = (type?: string) => type || 'E-book';
 
 interface ProductCardProps {
