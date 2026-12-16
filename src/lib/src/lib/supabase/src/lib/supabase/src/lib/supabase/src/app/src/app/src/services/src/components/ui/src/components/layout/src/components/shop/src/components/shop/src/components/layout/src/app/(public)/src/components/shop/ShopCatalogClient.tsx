@@ -3,8 +3,10 @@
 import { useMemo, useState } from 'react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import type { Category, Product } from '@/types/database';
-import { ProductCard } from '@/components/shop/ProductCard';
-import { getProductTypeLabel } from '@/services/storefront.service';
+const getProductTypeLabel = (type?: string) => type || 'E-book';
+const ProductCard = ({ product }: { product: any }) => (
+  <div>{product?.title || 'E-book'}</div>
+);
 
 interface ShopCatalogClientProps {
   products: Product[];
