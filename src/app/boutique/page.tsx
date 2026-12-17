@@ -106,8 +106,13 @@ export default async function BoutiquePage() {
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {products.map((product) => {
               const hrefSlug = product.slug || product.id;
-              const typeLabel = getProductTypeLabel(product.product_type);
-              const priceText = formatPrice(product.price ?? 0, product.currency);
+              const typeLabel = getProductTypeLabel(
+                product.product_type ?? undefined
+              );
+              const priceText = formatPrice(
+                product.price ?? 0,
+                product.currency ?? undefined
+              );
 
               return (
                 <article
