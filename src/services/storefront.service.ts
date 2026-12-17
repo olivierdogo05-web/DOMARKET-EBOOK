@@ -15,17 +15,42 @@ export interface PublicReview {
   created_at: string;
 }
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+export interface StorefrontSettings {
+  site_name: string;
+  currency: string;
+  [key: string]: unknown;
+}
+
+export async function getSiteSettings(): Promise<StorefrontSettings> {
+  const fallback: StorefrontSettings = {
+    site_name: 'DOMARKET EBOOKS',
+    currency: 'XOF',
+  };
+
   try {
     const supabase = await createSupabaseServerClient();
     const { data } = await supabase.from('site_settings').select('*').limit(1).maybeSingle();
-    return (data as SiteSettings) || ({ site_name: 'DOMARKET EBOOKS', currency: 'XOF' } as SiteSettings);
+    if (!data) return fallback;
+
+    const row = data as Record<string, unknown>;
+    return {
+      ...row,
+      site_name:
+        (typeof row.store_name === 'string' && row.store_name) ||
+        (typeof row.site_name === 'string' && row.site_name) ||
+        fallback.site_name,
+      currency:
+        (typeof row.currency === 'string' && row.currency) || fallback.currency,
+    };
   } catch {
-    return { site_name: 'DOMARKET EBOOKS', currency: 'XOF' } as SiteSettings;
+    return fallback;
   }
 }
 
-export function formatPrice(price: number | string | null | undefined, currency = 'FCFA'): string {
+export function formatPrice(
+  price: number | string | null | undefined,
+  currency = 'FCFA'
+): string {
   if (price === null || price === undefined || price === '') return `0 ${currency}`;
   const numeric = typeof price === 'number' ? price : Number(price);
   if (Number.isNaN(numeric)) return `${String(price)} ${currency}`;
