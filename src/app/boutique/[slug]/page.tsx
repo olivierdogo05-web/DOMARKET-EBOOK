@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import { CheckoutForm } from '@/components/boutique/CheckoutForm';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import {
   formatPrice,
@@ -153,16 +154,21 @@ export default async function ProductDetailPage({ params }: PageProps) {
               </div>
 
               <div className="mt-8 space-y-4 border-t border-slate-200 pt-6">
+                <CheckoutForm
+                  productId={product.id}
+                  formattedPrice={formattedPrice}
+                />
+
                 <div className="flex flex-wrap gap-3">
                   <Link
                     href="/mes-achats"
-                    className="inline-flex flex-1 items-center justify-center rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700"
+                    className="inline-flex flex-1 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50"
                   >
                     Accéder à mes achats
                   </Link>
                   <Link
                     href="/assistance"
-                    className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50"
+                    className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50"
                   >
                     Poser une question
                   </Link>
