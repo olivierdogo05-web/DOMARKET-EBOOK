@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Menu, X, BookOpen } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
+import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 
 export interface NavbarProps {
   siteName?: string;
@@ -20,7 +20,7 @@ export function Navbar({ siteName = 'DOMARKET EBOOKS' }: NavbarProps) {
 
   useEffect(() => {
     let active = true;
-    const supabase = createClient();
+    const supabase = createSupabaseBrowserClient();
 
     supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
@@ -47,7 +47,7 @@ export function Navbar({ siteName = 'DOMARKET EBOOKS' }: NavbarProps) {
   async function handleSignOut() {
     setSigningOut(true);
     try {
-      const supabase = createClient();
+      const supabase = createSupabaseBrowserClient();
       await supabase.auth.signOut();
       setIsAuthenticated(false);
       setUserEmail(null);
