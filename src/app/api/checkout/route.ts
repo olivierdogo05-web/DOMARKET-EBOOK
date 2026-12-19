@@ -111,11 +111,18 @@ export async function POST(request: Request) {
     }
 
     const transactionId =
-      fedaData?.v1?.transaction?.id ?? fedaData?.transaction?.id ?? fedaData?.id;
+      fedaData?.['v1/transaction']?.id ??
+      fedaData?.v1?.transaction?.id ??
+      fedaData?.transaction?.id ??
+      fedaData?.data?.id ??
+      fedaData?.id;
 
     if (!transactionId) {
+      const keys = fedaData && typeof fedaData === 'object'
+        ? Object.keys(fedaData).join(', ')
+        : 'vide';
       return NextResponse.json(
-        { error: 'Transaction FedaPay créée sans identifiant.' },
+        { error: `Transaction FedaPay créée sans identifiant (clés : ${keys}).` },
         { status: 502 }
       );
     }
@@ -130,7 +137,11 @@ export async function POST(request: Request) {
 
     const tokenData = await tokenRes.json().catch(() => null);
     const paymentUrl =
-      tokenData?.url ?? tokenData?.v1?.url ?? tokenData?.token_url;
+      tokenData?.url ??
+      tokenData?.['v1/transaction']?.payment_url ??
+      tokenData?.v1?.url ??
+      tokenData?.token_url ??
+      tokenData?.payment_url;
 
     if (!tokenRes.ok || !paymentUrl) {
       return NextResponse.json(
