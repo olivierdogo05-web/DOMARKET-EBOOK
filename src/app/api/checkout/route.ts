@@ -44,8 +44,15 @@ export async function POST(request: Request) {
     const cleanEmail = email.trim().toLowerCase();
     const cleanName = (fullName || 'Client').trim();
 
-    const secretKey = process.env.FEDAPAY_SECRET_KEY;
-    const env = process.env.FEDAPAY_ENV === 'live' ? 'live' : 'sandbox';
+    const secretKey = process.env.FEDAPAY_SECRET_KEY?.trim();
+    const rawEnv = (
+      process.env.FEDAPAY_ENV ||
+      process.env.NEXT_PUBLIC_FEDAPAY_ENV ||
+      'sandbox'
+    )
+      .trim()
+      .toLowerCase();
+    const env = rawEnv === 'live' ? 'live' : 'sandbox';
     const baseApiUrl =
       env === 'live'
         ? 'https://api.fedapay.com/v1'
@@ -59,9 +66,14 @@ export async function POST(request: Request) {
     }
 
     const siteUrl = (
-      process.env.NEXT_PUBLIC_SITE_URL ||
-      'https://domarket-ebook-repg-7a4vownef-domarket.vercel.app'
-    ).replace(/\/$/, '');
+      process.env.NEXT_PUBLIC_SITE_URL || 'https://domarket-ebook.vercel.app'
+    )
+      .trim()
+      .replace(/\/$/, '');
+
+    const nameParts = cleanName.split(/\s+/).filter(Boolean);
+    const firstname = nameParts[0] || 'Client';
+    const lastname = nameParts.slice(1).join(' ') || 'Domarket';
 
     const fedaResponse = await fetch(`${baseApiUrl}/transactions`, {
       method: 'POST',
@@ -75,25 +87,40 @@ export async function POST(request: Request) {
         currency: { iso: 'XOF' },
         callback_url: `${siteUrl}/mes-achats?paiement=ok`,
         customer: {
-          firstname: cleanName.split(' ')[0] || 'Client',
-          lastname: cleanName.split(' ').slice(1).join(' ') || 'Domarket',
+          firstname,
+          lastname,
           email: cleanEmail,
-          ...(phone ? { phone_number: { number: phone.trim(), country: 'TG' } } : {}),
+          ...(phone?.trim()
+            ? { phone_number: { number: phone.trim(), country: 'TG' } }
+            : {}),
         },
       }),
     });
 
-    const fedaData = await fedaResponse.json();
+    const fedaData = await fedaResponse.json().catch(() => null);
 
     if (!fedaResponse.ok) {
+      const apiMessage =
+        fedaData?.message ||
+        (fedaResponse.status === 401
+          ? "Erreur d'authentification FedaPay (vérifiez FEDAPAY_SECRET_KEY et FEDAPAY_ENV)."
+          : 'Erreur lors de la création du paiement FedaPay.');
+
       return NextResponse.json(
-        { error: fedaData?.message || 'Erreur lors de la création du paiement FedaPay.' },
-        { status: 502 }
+        { error: apiMessage },
+        { status: fedaResponse.status === 401 ? 401 : 502 }
       );
     }
 
     const transactionId =
       fedaData?.v1?.transaction?.id ?? fedaData?.transaction?.id ?? fedaData?.id;
+
+    if (!transactionId) {
+      return NextResponse.json(
+        { error: 'Transaction FedaPay créée sans identifiant.' },
+        { status: 502 }
+      );
+    }
 
     const tokenRes = await fetch(`${baseApiUrl}/transactions/${transactionId}/token`, {
       method: 'POST',
@@ -103,8 +130,9 @@ export async function POST(request: Request) {
       },
     });
 
-    const tokenData = await tokenRes.json();
-    const paymentUrl = tokenData?.url ?? tokenData?.v1?.url ?? tokenData?.token_url;
+    const tokenData = await tokenRes.json().catch(() => null);
+    const paymentUrl =
+      tokenData?.url ?? tokenData?.v1?.url ?? tokenData?.token_url;
 
     if (!tokenRes.ok || !paymentUrl) {
       return NextResponse.json(
