@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 
 interface CheckoutFormProps {
   productId: string;
@@ -14,22 +15,62 @@ export function CheckoutForm({ productId, formattedPrice }: CheckoutFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    let active = true;
+    const supabase = createSupabaseBrowserClient();
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      const userEmail = data.session?.user?.email;
+      if (userEmail) {
+        setEmail((prev) => prev || userEmail);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    const cleanEmail = email.trim();
+    const cleanName = fullName.trim();
+    const cleanPhone = phone.trim();
+
+    if (!cleanEmail) {
+      setError('Veuillez saisir une adresse e-mail valide.');
+      return;
+    }
+
     setLoading(true);
 
     try {
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ productId, email, fullName, phone }),
+        body: JSON.stringify({
+          productId,
+          email: cleanEmail,
+          fullName: cleanName,
+          phone: cleanPhone,
+        }),
       });
 
-      const data = await res.json();
+      let data: { url?: string; error?: string } | null = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
 
-      if (!res.ok || !data.url) {
-        setError(data.error || 'Impossible de lancer le paiement.');
+      if (!res.ok || !data?.url) {
+        setError(
+          data?.error ||
+            'Impossible de lancer le paiement pour le moment. Réessayez dans un instant.'
+        );
         setLoading(false);
         return;
       }
