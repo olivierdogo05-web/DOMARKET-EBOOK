@@ -100,15 +100,13 @@ export async function POST(request: Request) {
     const fedaData = await fedaResponse.json().catch(() => null);
 
     if (!fedaResponse.ok) {
-      const apiMessage =
-        fedaData?.message ||
-        (fedaResponse.status === 401
-          ? "Erreur d'authentification FedaPay (vérifiez FEDAPAY_SECRET_KEY et FEDAPAY_ENV)."
-          : 'Erreur lors de la création du paiement FedaPay.');
-
       return NextResponse.json(
-        { error: apiMessage },
-        { status: fedaResponse.status === 401 ? 401 : 502 }
+        {
+          error:
+            fedaData?.message ||
+            `Erreur FedaPay (${fedaResponse.status}) lors de la création de transaction.`,
+        },
+        { status: 502 }
       );
     }
 
@@ -136,15 +134,21 @@ export async function POST(request: Request) {
 
     if (!tokenRes.ok || !paymentUrl) {
       return NextResponse.json(
-        { error: 'Impossible de générer le lien de paiement FedaPay.' },
+        {
+          error:
+            tokenData?.message ||
+            `Impossible de générer le lien FedaPay (${tokenRes.status}).`,
+        },
         { status: 502 }
       );
     }
 
     return NextResponse.json({ url: paymentUrl, transactionId });
-  } catch {
+  } catch (err) {
+    const detail =
+      err instanceof Error ? err.message : 'Erreur inconnue côté serveur.';
     return NextResponse.json(
-      { error: 'Une erreur est survenue. Veuillez réessayer.' },
+      { error: `Détail : ${detail}` },
       { status: 500 }
     );
   }
