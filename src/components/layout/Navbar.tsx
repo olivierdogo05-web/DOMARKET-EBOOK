@@ -74,6 +74,12 @@ export function Navbar({ siteName = 'DOMARKET EBOOKS' }: NavbarProps) {
           <Link href="/boutique" className="hover:text-indigo-600">
             Boutique
           </Link>
+          <Link href="/a-propos" className="hover:text-indigo-600">
+            À propos
+          </Link>
+          <Link href="/contact" className="hover:text-indigo-600">
+            Contact
+          </Link>
           <Link href="/mes-achats" className="hover:text-indigo-600">
             Mes achats
           </Link>
@@ -127,6 +133,12 @@ export function Navbar({ siteName = 'DOMARKET EBOOKS' }: NavbarProps) {
             </Link>
             <Link href="/boutique" onClick={() => setOpen(false)} className="py-1 hover:text-indigo-600">
               Boutique
+            </Link>
+            <Link href="/a-propos" onClick={() => setOpen(false)} className="py-1 hover:text-indigo-600">
+              À propos
+            </Link>
+            <Link href="/contact" onClick={() => setOpen(false)} className="py-1 hover:text-indigo-600">
+              Contact
             </Link>
             <Link href="/mes-achats" onClick={() => setOpen(false)} className="py-1 hover:text-indigo-600">
               Mes achats
