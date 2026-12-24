@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { Menu, X, BookOpen } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 
+const ADMIN_EMAIL = 'olivierdogo05@gmail.com';
+
 export interface NavbarProps {
   siteName?: string;
   logoUrl?: string | null;
@@ -43,6 +45,8 @@ export function Navbar({ siteName = 'DOMARKET EBOOKS' }: NavbarProps) {
       subscription.unsubscribe();
     };
   }, [router]);
+
+  const isAdmin = (userEmail || '').toLowerCase() === ADMIN_EMAIL;
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -86,9 +90,20 @@ export function Navbar({ siteName = 'DOMARKET EBOOKS' }: NavbarProps) {
           <Link href="/assistance" className="hover:text-indigo-600">
             Assistance
           </Link>
+          <Link href="/messages" className="hover:text-indigo-600">
+            Messages
+          </Link>
 
           {isAuthenticated ? (
             <div className="flex items-center gap-3">
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  className="rounded-lg bg-slate-900 px-3.5 py-2 text-white hover:bg-slate-800"
+                >
+                  Admin
+                </Link>
+              )}
               <Link
                 href="/mes-achats"
                 title={userEmail || 'Mon compte'}
@@ -146,9 +161,21 @@ export function Navbar({ siteName = 'DOMARKET EBOOKS' }: NavbarProps) {
             <Link href="/assistance" onClick={() => setOpen(false)} className="py-1 hover:text-indigo-600">
               Assistance
             </Link>
+            <Link href="/messages" onClick={() => setOpen(false)} className="py-1 hover:text-indigo-600">
+              Messages
+            </Link>
 
             {isAuthenticated ? (
               <>
+                {isAdmin && (
+                  <Link
+                    href="/admin"
+                    onClick={() => setOpen(false)}
+                    className="mt-1 rounded-lg bg-slate-900 px-4 py-2 text-center text-white hover:bg-slate-800"
+                  >
+                    Admin
+                  </Link>
+                )}
                 <Link
                   href="/mes-achats"
                   onClick={() => setOpen(false)}
