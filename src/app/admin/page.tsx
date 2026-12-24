@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import { AdminProductForm } from '@/components/admin/AdminProductForm';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { formatPrice, getSiteSettings } from '@/services/storefront.service';
 
@@ -185,6 +186,11 @@ export default async function AdminDashboardPage() {
             <p className="text-xs font-medium text-slate-500">Messages ouverts</p>
             <p className="mt-2 text-2xl font-bold text-amber-600">{openMessages}</p>
           </div>
+        </section>
+
+        {/* Formulaire ajout / promo */}
+        <section className="mt-10">
+          <AdminProductForm />
         </section>
 
         {/* Catalogue des e-books */}
