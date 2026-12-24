@@ -20,8 +20,19 @@ interface AdminProduct {
   id: string;
   title?: string | null;
   slug?: string | null;
+  price?: number | string | null;
+  compare_at_price?: number | string | null;
   is_published?: boolean | null;
   cover_url?: string | null;
+}
+
+interface SupportConversation {
+  id: string;
+  customer_email: string;
+  customer_name?: string | null;
+  subject?: string | null;
+  status?: string | null;
+  last_message_at?: string | null;
 }
 
 export default async function AdminDashboardPage() {
@@ -74,11 +85,19 @@ export default async function AdminDashboardPage() {
 
   let orders: AdminOrder[] = [];
   let products: AdminProduct[] = [];
+  let conversations: SupportConversation[] = [];
 
   try {
-    const [ordersRes, productsRes] = await Promise.all([
+    const [ordersRes, productsRes, convRes] = await Promise.all([
       supabase.from('orders').select('*').order('created_at', { ascending: false }),
-      supabase.from('products').select('id, title, slug, is_published, cover_url'),
+      supabase
+        .from('products')
+        .select('id, title, slug, price, compare_at_price, is_published, cover_url')
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('support_conversations')
+        .select('id, customer_email, customer_name, subject, status, last_message_at')
+        .order('last_message_at', { ascending: false }),
     ]);
 
     if (Array.isArray(ordersRes.data)) {
@@ -87,9 +106,13 @@ export default async function AdminDashboardPage() {
     if (Array.isArray(productsRes.data)) {
       products = productsRes.data as AdminProduct[];
     }
+    if (Array.isArray(convRes.data)) {
+      conversations = convRes.data as SupportConversation[];
+    }
   } catch {
     orders = [];
     products = [];
+    conversations = [];
   }
 
   const totalOrders = orders.length;
@@ -104,6 +127,7 @@ export default async function AdminDashboardPage() {
   }, 0);
 
   const publishedProducts = products.filter((p) => p.is_published !== false).length;
+  const openMessages = conversations.filter((c) => (c.status || '').toLowerCase() === 'open').length;
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
@@ -134,7 +158,7 @@ export default async function AdminDashboardPage() {
         </div>
 
         {/* Statistiques */}
-        <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <p className="text-xs font-medium text-slate-500">Commandes totales</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">{totalOrders}</p>
@@ -157,6 +181,140 @@ export default async function AdminDashboardPage() {
               {publishedProducts} / {products.length}
             </p>
           </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p className="text-xs font-medium text-slate-500">Messages ouverts</p>
+            <p className="mt-2 text-2xl font-bold text-amber-600">{openMessages}</p>
+          </div>
+        </section>
+
+        {/* Catalogue des e-books */}
+        <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+            <h2 className="text-lg font-bold text-slate-900">Catalogue des e-books</h2>
+            <span className="text-xs font-medium text-slate-500">
+              {products.length} livre(s) enregistré(s)
+            </span>
+          </div>
+
+          {products.length === 0 ? (
+            <p className="mt-4 text-sm text-slate-500">
+              Aucun e-book enregistré pour le moment.
+            </p>
+          ) : (
+            <div className="mt-4 overflow-x-auto">
+              <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+                <thead>
+                  <tr className="text-xs uppercase text-slate-500">
+                    <th className="py-3 pr-4">Titre</th>
+                    <th className="py-3 pr-4">Prix</th>
+                    <th className="py-3 pr-4">Prix barré (promo)</th>
+                    <th className="py-3 pr-4">Statut</th>
+                    <th className="py-3 text-right">Lien</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {products.map((product) => {
+                    const price = Number(product.price ?? 0) || 0;
+                    const comparePrice = Number(product.compare_at_price ?? 0) || 0;
+                    const published = product.is_published !== false;
+                    return (
+                      <tr key={product.id}>
+                        <td className="py-3 pr-4 font-medium text-slate-900">
+                          {product.title || 'Sans titre'}
+                        </td>
+                        <td className="py-3 pr-4 font-semibold text-indigo-600">
+                          {formatPrice(price, currency)}
+                        </td>
+                        <td className="py-3 pr-4 text-slate-500 line-through">
+                          {comparePrice > 0 ? formatPrice(comparePrice, currency) : '—'}
+                        </td>
+                        <td className="py-3 pr-4">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                              published
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : 'bg-slate-100 text-slate-600'
+                            }`}
+                          >
+                            {published ? 'Publié' : 'Brouillon'}
+                          </span>
+                        </td>
+                        <td className="py-3 text-right">
+                          {product.slug ? (
+                            <Link
+                              href={`/boutique/${product.slug}`}
+                              className="text-xs font-semibold text-indigo-600 hover:underline"
+                            >
+                              Voir →
+                            </Link>
+                          ) : (
+                            '—'
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
+        {/* Messages clients */}
+        <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+            <h2 className="text-lg font-bold text-slate-900">Messages clients</h2>
+            <span className="text-xs font-medium text-slate-500">
+              {conversations.length} conversation(s)
+            </span>
+          </div>
+
+          {conversations.length === 0 ? (
+            <p className="mt-4 text-sm text-slate-500">
+              Aucun message client reçu pour le moment.
+            </p>
+          ) : (
+            <div className="mt-4 overflow-x-auto">
+              <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+                <thead>
+                  <tr className="text-xs uppercase text-slate-500">
+                    <th className="py-3 pr-4">Client</th>
+                    <th className="py-3 pr-4">E-mail</th>
+                    <th className="py-3 pr-4">Sujet</th>
+                    <th className="py-3 text-right">Statut</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {conversations.map((conv) => (
+                    <tr key={conv.id}>
+                      <td className="py-3 pr-4 font-medium text-slate-900">
+                        {conv.customer_name || 'Client'}
+                      </td>
+                      <td className="py-3 pr-4 text-slate-600">{conv.customer_email}</td>
+                      <td className="py-3 pr-4 text-slate-700">
+                        {conv.subject || 'Question sur un e-book'}
+                      </td>
+                      <td className="py-3 text-right">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                            conv.status === 'open'
+                              ? 'bg-amber-50 text-amber-700'
+                              : 'bg-emerald-50 text-emerald-700'
+                          }`}
+                        >
+                          {conv.status === 'open'
+                            ? 'Ouvert'
+                            : conv.status === 'answered'
+                              ? 'Répondu'
+                              : 'Fermé'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
 
         {/* Commandes récentes */}
