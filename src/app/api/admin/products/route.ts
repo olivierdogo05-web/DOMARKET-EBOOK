@@ -56,9 +56,9 @@ export async function POST(request: Request) {
         ? null
         : Number(body.compare_at_price);
 
-    const cover = String(body?.cover_url || '').trim() || null;
+    const coverUrl = String(body?.cover_url || '').trim() || null;
 
-    const { data, error } = await adminDb
+    const { data: product, error } = await adminDb
       .from('products')
       .insert({
         title,
@@ -70,8 +70,8 @@ export async function POST(request: Request) {
             ? compareRaw
             : null,
         currency: String(body?.currency || 'XOF').trim() || 'XOF',
-        cover_url: cover,
-        cover_image_url: cover,
+        cover_url: coverUrl,
+        cover_image_url: coverUrl,
         is_published: body?.is_published !== false,
       })
       .select('id, title, slug, price, compare_at_price, is_published')
@@ -81,7 +81,32 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
 
-    return NextResponse.json({ ok: true, product: data });
+    const filePath = String(body?.file_path || '').trim();
+    if (product?.id && filePath) {
+      const fileBucket = String(body?.file_bucket || 'digital-files').trim() || 'digital-files';
+      const fileFormat = String(body?.file_format || 'pdf').trim().toLowerCase() || 'pdf';
+      const fileName = String(body?.file_name || `${title}.${fileFormat}`).trim();
+      const fileSize =
+        body?.file_size == null ? null : Number(body.file_size) || null;
+
+      const { error: fileError } = await adminDb.from('product_files').insert({
+        product_id: product.id,
+        title: fileName,
+        file_format: fileFormat,
+        storage_bucket: fileBucket,
+        storage_path: filePath,
+        file_size_bytes: fileSize,
+      });
+
+      if (fileError) {
+        return NextResponse.json(
+          { error: `Produit créé, mais erreur fichier : ${fileError.message}` },
+          { status: 400 }
+        );
+      }
+    }
+
+    return NextResponse.json({ ok: true, product });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Erreur serveur.' },
