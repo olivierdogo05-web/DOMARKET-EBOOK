@@ -66,6 +66,7 @@ export async function POST(request: Request) {
       .insert({
         title,
         slug,
+        product_type: 'ebook',
         short_description: shortDescription || null,
         description,
         price,
