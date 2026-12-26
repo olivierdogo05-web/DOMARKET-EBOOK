@@ -19,6 +19,7 @@ export function AdminProductForm() {
   const [price, setPrice] = useState('');
   const [compareAtPrice, setCompareAtPrice] = useState('');
   const [shortDescription, setShortDescription] = useState('');
+  const [description, setDescription] = useState('');
   const [isPublished, setIsPublished] = useState(true);
 
   const [coverFile, setCoverFile] = useState<File | null>(null);
@@ -74,6 +75,9 @@ export function AdminProductForm() {
         ebookMeta = await uploadAsset(ebookFile, 'ebook');
       }
 
+      const cleanShort = shortDescription.trim();
+      const cleanDesc = description.trim() || cleanShort || title.trim();
+
       setStatusLabel("Enregistrement de l'e-book...");
       const res = await fetch('/api/admin/products', {
         method: 'POST',
@@ -83,7 +87,8 @@ export function AdminProductForm() {
           price: Number(price),
           compare_at_price: compareAtPrice.trim() ? Number(compareAtPrice) : null,
           currency: 'XOF',
-          short_description: shortDescription.trim() || undefined,
+          short_description: cleanShort || undefined,
+          description: cleanDesc,
           cover_url: coverUrl,
           is_published: isPublished,
           file_bucket: ebookMeta?.bucket || null,
@@ -108,6 +113,7 @@ export function AdminProductForm() {
       setPrice('');
       setCompareAtPrice('');
       setShortDescription('');
+      setDescription('');
       setCoverFile(null);
       setEbookFile(null);
       setIsPublished(true);
@@ -227,7 +233,20 @@ export function AdminProductForm() {
           type="text"
           value={shortDescription}
           onChange={(e) => setShortDescription(e.target.value)}
-          placeholder="Résumé affiché sur la boutique"
+          placeholder="Résumé affiché sur la carte boutique"
+          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+        />
+      </div>
+
+      <div>
+        <label className="block text-xs font-semibold text-slate-700">
+          Description complète (affichée sur la fiche de l&apos;e-book)
+        </label>
+        <textarea
+          rows={4}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Détails des chapitres, bénéfices, ce que le lecteur va obtenir..."
           className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
         />
       </div>
