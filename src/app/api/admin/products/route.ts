@@ -57,13 +57,17 @@ export async function POST(request: Request) {
         : Number(body.compare_at_price);
 
     const coverUrl = String(body?.cover_url || '').trim() || null;
+    const shortDescription = String(body?.short_description || '').trim();
+    const description =
+      String(body?.description || '').trim() || shortDescription || title;
 
     const { data: product, error } = await adminDb
       .from('products')
       .insert({
         title,
         slug,
-        short_description: String(body?.short_description || '').trim() || null,
+        short_description: shortDescription || null,
+        description,
         price,
         compare_at_price:
           compareRaw && !Number.isNaN(compareRaw) && compareRaw > 0
@@ -83,9 +87,13 @@ export async function POST(request: Request) {
 
     const filePath = String(body?.file_path || '').trim();
     if (product?.id && filePath) {
-      const fileBucket = String(body?.file_bucket || 'digital-files').trim() || 'digital-files';
-      const fileFormat = String(body?.file_format || 'pdf').trim().toLowerCase() || 'pdf';
-      const fileName = String(body?.file_name || `${title}.${fileFormat}`).trim();
+      const fileBucket =
+        String(body?.file_bucket || 'digital-files').trim() || 'digital-files';
+      const fileFormat =
+        String(body?.file_format || 'pdf').trim().toLowerCase() || 'pdf';
+      const fileName = String(
+        body?.file_name || `${title}.${fileFormat}`
+      ).trim();
       const fileSize =
         body?.file_size == null ? null : Number(body.file_size) || null;
 
